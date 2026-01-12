@@ -1,5 +1,4 @@
 import org.junit.jupiter.api.Test
-import kotlin.test.assertContains
 import kotlin.test.assertEquals
 
 class LiftKataTests {
@@ -16,12 +15,29 @@ class LiftKataTests {
         val policy = LiftCallingPolicy(listOf(LiftArrivedAtFloor(aFloor)))
         assertEquals(emptyList(), policy.evaluate(Dinged()))
     }
+
+    @Test
+    fun `Moves to floor when called`() {
+        val aFloor = Floor()
+        val anotherFloor = Floor()
+        val policy = LiftCallingPolicy(listOf(LiftArrivedAtFloor(aFloor)))
+        assertEquals(
+            listOf(GoToFloorCommand(anotherFloor)),
+            policy.evaluate(LiftCalledToGoUp(anotherFloor))
+        )
+    }
 }
 
-class Dinged: LiftEvent()
+data class GoToFloorCommand(val floor: Floor): LiftCommand()
 
-class LiftCallingPolicy(history: List<LiftEvent>) {
+class Dinged : LiftEvent()
+
+class LiftCallingPolicy(val history: List<LiftEvent>) {
     fun evaluate(event: LiftEvent): List<LiftCommand> {
+        val currentFloor = (history.lastOrNull() as? LiftArrivedAtFloor)?.floor
+        if (event is LiftCalledToGoUp && currentFloor != event.floor) {
+            return listOf(GoToFloorCommand(event.floor))
+        }
         if (event is LiftCalledToGoUp) {
             return listOf(OpenDoorsCommand)
         }
