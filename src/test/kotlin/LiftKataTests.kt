@@ -50,11 +50,20 @@ class LiftKataTests {
         val policy = FloorRequestedPolicy()
         assertEquals(listOf(GoToFloorCommand(floor)), policy.evaluate(FloorRequestedEvent(floor)))
     }
+
+    @Test
+    fun `Floor requested policy ding test`() {
+        val policy = FloorRequestedPolicy()
+        assertEquals(emptyList(), policy.evaluate(Dinged()))
+    }
 }
 
 class FloorRequestedPolicy {
-    fun evaluate(floorRequestedEvent: FloorRequestedEvent): List<GoToFloorCommand> {
-        return listOf(GoToFloorCommand(floorRequestedEvent.floor))
+    fun evaluate(event: LiftEvent): List<LiftCommand> {
+        if (event is FloorRequestedEvent) {
+            return listOf(GoToFloorCommand(event.floor))
+        }
+        return emptyList()
     }
 
 }
