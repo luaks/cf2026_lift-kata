@@ -26,6 +26,23 @@ class LiftKataTests {
             policy.evaluate(LiftCalledToGoUp(anotherFloor))
         )
     }
+
+    @Test
+    fun `when a lift arrives at the floor the door opens`() {
+        val aFloor = Floor()
+        val policy = ArrivedAtFloorPolicy()
+        assertEquals(
+            listOf(OpenDoorsCommand),
+            policy.evaluate(LiftArrivedAtFloor(aFloor))
+        )
+    }
+}
+
+class ArrivedAtFloorPolicy {
+    fun evaluate(liftArrivedAtFloor: LiftArrivedAtFloor): List<OpenDoorsCommand> {
+        return listOf(OpenDoorsCommand)
+    }
+
 }
 
 data class GoToFloorCommand(val floor: Floor) : LiftCommand()
