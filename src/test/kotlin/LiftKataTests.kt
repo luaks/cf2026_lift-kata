@@ -39,7 +39,7 @@ class LiftKataTests {
 }
 
 class ArrivedAtFloorPolicy {
-    fun evaluate(liftArrivedAtFloor: LiftArrivedAtFloor): List<OpenDoorsCommand> {
+    fun evaluate(event: LiftEvent): List<LiftCommand> {
         return listOf(OpenDoorsCommand)
     }
 
