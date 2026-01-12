@@ -65,10 +65,6 @@ class LiftKataTests {
     }
 }
 
-data object CloseDoorCommand : LiftCommand()
-
-data object DoorsClosedEvent : LiftEvent()
-
 class FloorRequestedPolicy(val history: List<LiftEvent> = emptyList()) {
     private val requestedFloor: Floor?
         get() = history.lastOrNull { it is FloorRequestedEvent }?.let { (it as FloorRequestedEvent).floor }
@@ -94,12 +90,8 @@ class ArrivedAtFloorPolicy {
         }
         return emptyList()
     }
-
 }
 
-data class GoToFloorCommand(val floor: Floor) : LiftCommand()
-
-class Dinged : LiftEvent()
 
 class LiftCallingPolicy(val history: List<LiftEvent>) {
     fun evaluate(event: LiftEvent): List<LiftCommand> {
@@ -116,14 +108,15 @@ class LiftCallingPolicy(val history: List<LiftEvent>) {
         get() = (history.lastOrNull() as? LiftArrivedAtFloor)?.floor
 }
 
-data object OpenDoorsCommand : LiftCommand()
-
-data class LiftCalledToGoUp(val floor: Floor) : LiftEvent()
-
-data class LiftArrivedAtFloor(val floor: Floor) : LiftEvent()
-
-sealed class LiftCommand
-
 class Floor
 
+sealed class LiftCommand
+data class GoToFloorCommand(val floor: Floor) : LiftCommand()
+data object OpenDoorsCommand : LiftCommand()
+data object CloseDoorCommand : LiftCommand()
+
 sealed class LiftEvent
+data class LiftArrivedAtFloor(val floor: Floor) : LiftEvent()
+data class LiftCalledToGoUp(val floor: Floor) : LiftEvent()
+class Dinged : LiftEvent()
+data object DoorsClosedEvent : LiftEvent()
