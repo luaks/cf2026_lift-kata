@@ -28,13 +28,12 @@ class LiftKataTests {
     }
 }
 
-data class GoToFloorCommand(val floor: Floor): LiftCommand()
+data class GoToFloorCommand(val floor: Floor) : LiftCommand()
 
 class Dinged : LiftEvent()
 
 class LiftCallingPolicy(val history: List<LiftEvent>) {
     fun evaluate(event: LiftEvent): List<LiftCommand> {
-        val currentFloor = (history.lastOrNull() as? LiftArrivedAtFloor)?.floor
         if (event is LiftCalledToGoUp && currentFloor != event.floor) {
             return listOf(GoToFloorCommand(event.floor))
         }
@@ -43,6 +42,9 @@ class LiftCallingPolicy(val history: List<LiftEvent>) {
         }
         return emptyList();
     }
+
+    private val currentFloor: Floor?
+        get() = (history.lastOrNull() as? LiftArrivedAtFloor)?.floor
 }
 
 data object OpenDoorsCommand : LiftCommand()
