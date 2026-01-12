@@ -36,11 +36,21 @@ class LiftKataTests {
             policy.evaluate(LiftArrivedAtFloor(aFloor))
         )
     }
+
+    @Test
+    fun `ArrivedAtFloorPolicy does nothing when given the ding event`() {
+        val aFloor = Floor()
+        val policy = ArrivedAtFloorPolicy()
+        assertEquals(emptyList(), policy.evaluate(Dinged()))
+    }
 }
 
 class ArrivedAtFloorPolicy {
     fun evaluate(event: LiftEvent): List<LiftCommand> {
-        return listOf(OpenDoorsCommand)
+        if (event is LiftArrivedAtFloor) {
+            return listOf(OpenDoorsCommand)
+        }
+        return emptyList()
     }
 
 }
