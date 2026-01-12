@@ -56,12 +56,27 @@ class LiftKataTests {
         val policy = FloorRequestedPolicy()
         assertEquals(emptyList(), policy.evaluate(Dinged()))
     }
+
+    @Test
+    fun `if the doors close, go to the floor`() {
+        val floor = Floor()
+        val policy = FloorRequestedPolicy(listOf(FloorRequestedEvent(floor)))
+        assertEquals(listOf(GoToFloorCommand(floor)), policy.evaluate(DoorsClosedEvent))
+    }
 }
 
-data object CloseDoorCommand: LiftCommand()
+data object CloseDoorCommand : LiftCommand()
 
-class FloorRequestedPolicy {
+data object DoorsClosedEvent : LiftEvent()
+
+class FloorRequestedPolicy(val history: List<LiftEvent> = emptyList()) {
+    private val requestedFloor: Floor?
+        get() = history.lastOrNull { it is FloorRequestedEvent }?.let { (it as FloorRequestedEvent).floor }
+
     fun evaluate(event: LiftEvent): List<LiftCommand> {
+        if (event is DoorsClosedEvent && requestedFloor != null) {
+            return listOf(GoToFloorCommand(requestedFloor!!))
+        }
         if (event is FloorRequestedEvent) {
             return listOf(CloseDoorCommand)
         }
